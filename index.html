@@ -591,6 +591,24 @@
             <div><p class="text-xs font-semibold uppercase tracking-[.16em] text-[#FF8CA8]">Find your people</p><h1 id="discoverHeading" class="mt-2 text-3xl font-bold text-white">Discover People</h1><p class="mt-2 text-sm text-zinc-400">Explore member profiles and find new connections.</p></div>
             <div id="discoverPeopleGrid" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"></div>
             <p id="discoverPeopleEmpty" class="hidden rounded-2xl border border-white/[0.07] bg-[#141118] p-6 text-sm text-zinc-400">There are no completed member profiles to show yet. Check back soon.</p>
+            <div id="discoverProfileModal" class="fixed inset-0 z-[60] hidden items-center justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="discoverModalName">
+              <div class="w-full max-w-md overflow-hidden rounded-2xl border border-white/10 bg-[#151b25] shadow-2xl">
+                <div class="relative h-56 bg-[#202734]">
+                  <img id="discoverModalPhoto" class="hidden h-full w-full object-cover" alt="" />
+                  <div id="discoverModalPhotoFallback" class="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#322439] to-[#111923] text-5xl font-bold text-[#FF8CA8]"></div>
+                  <button id="discoverModalClose" type="button" class="absolute right-3 top-3 rounded-full border border-white/20 bg-black/40 px-3 py-1.5 text-xs text-white hover:bg-black/60" aria-label="Close profile">Close</button>
+                </div>
+                <div class="p-5">
+                  <h2 id="discoverModalName" class="text-xl font-bold text-white"></h2>
+                  <p id="discoverModalLocation" class="mt-1 text-xs text-zinc-400"></p>
+                  <p id="discoverModalAccountType" class="mt-2 inline-flex rounded-full border border-white/10 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-wide text-zinc-400"></p>
+                  <div id="discoverModalInterests" class="mt-3 flex flex-wrap gap-1.5"></div>
+                  <p id="discoverModalBio" class="mt-3 whitespace-pre-wrap text-sm leading-6 text-zinc-300"></p>
+                  <p id="discoverModalMessageState" class="mt-4 text-xs leading-5 text-zinc-400"></p>
+                  <button id="discoverModalMessage" type="button" class="mt-3 w-full rounded-xl border border-[#FF3E7F]/25 bg-[#FF3E7F]/10 px-4 py-2.5 text-sm font-semibold text-[#FF8CA8] transition hover:bg-[#FF3E7F]/20">Message</button>
+                </div>
+              </div>
+            </div>
           </section>
 
           <section id="memberView-dating" class="member-view hidden" aria-labelledby="datingHeading" hidden>
@@ -873,6 +891,9 @@
         document.querySelectorAll('.modal.flex').forEach(modal => closeModal(modal.id));
         if (!document.getElementById('datingProfileModal').classList.contains('hidden')) {
           closeDatingProfile();
+        }
+        if (!document.getElementById('discoverProfileModal').classList.contains('hidden')) {
+          closeDiscoverProfile();
         }
       }
     });
@@ -1807,9 +1828,15 @@
       document.getElementById('datingSwipeHint').style.opacity = '0';
     });
 
-    function makeMemberCard(profile, photoUrl) {
+    function makeMemberCard(profile, photoUrl, options = {}) {
       const card = document.createElement('article');
       card.className = 'overflow-hidden rounded-2xl border border-white/[0.08] bg-black/20';
+      if (options.discover) {
+        card.classList.add('cursor-pointer', 'transition', 'hover:border-[#FF3E7F]/30', 'focus:outline-none', 'focus:ring-2', 'focus:ring-[#FF3E7F]/50');
+        card.tabIndex = 0;
+        card.setAttribute('role', 'group');
+        card.setAttribute('aria-label', `View ${profile.display_name || 'member'}'s profile`);
+      }
       const top = document.createElement('div');
       top.className = 'flex items-center gap-3 p-4';
       const portrait = document.createElement('div');
@@ -1846,7 +1873,7 @@
       bio.className = 'line-clamp-3 min-h-10 text-xs leading-5 text-zinc-300';
       bio.textContent = profile.bio || 'This member has not added a bio yet.';
       details.append(bio);
-      if (profile.interests?.length) {
+      if (Array.isArray(profile.interests) && profile.interests.length) {
         const interests = document.createElement('p');
         interests.className = 'mt-2 text-[10px] leading-4 text-[#FF8CA8]';
         interests.textContent = profile.interests.join(' · ');
@@ -1856,20 +1883,166 @@
       accountType.className = 'mt-3 inline-flex rounded-full border border-white/10 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-wide text-zinc-400';
       accountType.textContent = profile.account_type === 'creator' ? 'Creator' : 'Member';
       details.append(accountType);
+      if (options.discover) {
+        const status = document.createElement('p');
+        status.className = 'mt-3 text-[10px] leading-4 text-zinc-500';
+        status.textContent = options.matchStatusAvailable
+          ? (options.isMatched ? 'You matched · Messaging preview only' : 'Match in Dating to message')
+          : 'Match status unavailable';
+        const actions = document.createElement('div');
+        actions.className = 'mt-3 flex gap-2';
+        const viewProfileButton = document.createElement('button');
+        viewProfileButton.type = 'button';
+        viewProfileButton.className = 'flex-1 rounded-xl border border-white/10 px-3 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-white/5';
+        viewProfileButton.textContent = 'View profile';
+        viewProfileButton.addEventListener('click', event => {
+          event.stopPropagation();
+          openDiscoverProfile(profile, photoUrl, options.isMatched, options.matchStatusAvailable);
+        });
+        const messageButton = document.createElement('button');
+        messageButton.type = 'button';
+        messageButton.className = 'flex-1 rounded-xl border border-[#FF3E7F]/25 bg-[#FF3E7F]/10 px-3 py-2 text-xs font-semibold text-[#FF8CA8] transition hover:bg-[#FF3E7F]/20';
+        messageButton.textContent = 'Message';
+        messageButton.addEventListener('click', event => {
+          event.stopPropagation();
+          handleDiscoverMessage(profile.id).catch(error =>
+            setMemberStatus(`Could not check the mutual match: ${error.message}`, true));
+        });
+        actions.append(viewProfileButton, messageButton);
+        details.append(status, actions);
+        card.addEventListener('click', event => {
+          if (event.target.closest('button')) return;
+          openDiscoverProfile(profile, photoUrl, options.isMatched, options.matchStatusAvailable);
+        });
+        card.addEventListener('keydown', event => {
+          if (event.target !== card || !['Enter', ' '].includes(event.key)) return;
+          event.preventDefault();
+          openDiscoverProfile(profile, photoUrl, options.isMatched, options.matchStatusAvailable);
+        });
+      }
       card.append(details);
       return card;
     }
 
+    function appendDiscoverInterests(interests) {
+      const container = document.getElementById('discoverModalInterests');
+      container.replaceChildren();
+      (Array.isArray(interests) ? interests : []).slice(0, 20).forEach(interest => {
+        const pill = document.createElement('span');
+        pill.className = 'rounded-full border border-white/[0.13] bg-[#101721]/80 px-2.5 py-1 text-[10px] text-zinc-200';
+        pill.textContent = interest;
+        container.append(pill);
+      });
+    }
+
+    function openDiscoverProfile(profile, photoUrl, isMatched, matchStatusAvailable) {
+      document.getElementById('discoverModalName').textContent = [
+        `${profile.display_name || 'Member'}${profile.age ? `, ${profile.age}` : ''}`,
+        [profile.city, profile.country].filter(Boolean).join(', ')
+      ].filter(Boolean).join(' · ');
+      document.getElementById('discoverModalLocation').textContent =
+        [profile.city, profile.country].filter(Boolean).join(', ') || 'Location not provided';
+      document.getElementById('discoverModalAccountType').textContent =
+        profile.account_type === 'creator' ? 'Creator' : 'Member';
+      document.getElementById('discoverModalBio').textContent =
+        profile.bio || 'This member has not added a bio yet.';
+      document.getElementById('discoverModalMessageState').textContent = !matchStatusAvailable
+        ? 'We could not verify your mutual match status. Open Dating & Match to check before messaging.'
+        : isMatched
+          ? 'You are a mutual match. Messaging is not connected yet.'
+          : 'Match in Dating to message.';
+      appendDiscoverInterests(profile.interests);
+
+      const image = document.getElementById('discoverModalPhoto');
+      const fallback = document.getElementById('discoverModalPhotoFallback');
+      fallback.textContent = getMemberInitials(profile.display_name);
+      image.alt = `${profile.display_name || 'Member'}'s profile photo`;
+      image.onerror = () => {
+        image.classList.add('hidden');
+        fallback.classList.remove('hidden');
+      };
+      if (photoUrl) {
+        image.src = photoUrl;
+        image.classList.remove('hidden');
+        fallback.classList.add('hidden');
+      } else {
+        image.removeAttribute('src');
+        image.classList.add('hidden');
+        fallback.classList.remove('hidden');
+      }
+      const messageButton = document.getElementById('discoverModalMessage');
+      messageButton.dataset.userId = profile.id;
+      messageButton.dataset.matched = String(Boolean(isMatched));
+      messageButton.dataset.matchStatusAvailable = String(Boolean(matchStatusAvailable));
+      const modal = document.getElementById('discoverProfileModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('discoverModalClose').focus();
+    }
+
+    function closeDiscoverProfile() {
+      const modal = document.getElementById('discoverProfileModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    async function handleDiscoverMessage(targetUserId) {
+      closeDiscoverProfile();
+      if (!activeMemberUser) return switchMemberView('messages');
+      const userId = activeMemberUser.id;
+      const version = memberAuthVersion;
+      const { data, error } = await supabaseClient.from('dating_matches')
+        .select('user_low_id, user_high_id')
+        .or(`user_low_id.eq.${userId},user_high_id.eq.${userId}`)
+        .limit(500);
+      if (error) {
+        if (version === memberAuthVersion) {
+          setMemberStatus(`Could not verify mutual match status: ${error.message}`, true);
+          switchMemberView('dating');
+          showToast('Could not verify the match. Check Dating & Match before messaging.');
+        }
+        return;
+      }
+      if (version !== memberAuthVersion || activeMemberUser?.id !== userId) return;
+      const isMatched = (data || []).some(match =>
+        match.user_low_id === targetUserId || match.user_high_id === targetUserId
+      );
+      if (isMatched) {
+        switchMemberView('messages');
+        showToast('Messaging is not connected yet.');
+        return;
+      }
+      switchMemberView('dating');
+      showToast('Match in Dating to message.');
+    }
+
+    document.getElementById('discoverModalClose').addEventListener('click', closeDiscoverProfile);
+    document.getElementById('discoverProfileModal').addEventListener('click', event => {
+      if (event.target === event.currentTarget) closeDiscoverProfile();
+    });
+    document.getElementById('discoverModalMessage').addEventListener('click', event => {
+      const button = event.currentTarget;
+      handleDiscoverMessage(button.dataset.userId).catch(error =>
+        setMemberStatus(`Could not check the mutual match: ${error.message}`, true));
+    });
+
     async function loadDiscoverProfiles(userId, version) {
-      const { data, error } = await supabaseClient
-        .from('profile_cards')
-        .select('id, display_name, country, city, gender, bio, avatar_path, interests, account_type, age')
-        .neq('id', userId)
-        .limit(12);
-      if (error) throw error;
+      const [profileResult, matchResult] = await Promise.all([
+        supabaseClient.from('profile_cards')
+          .select('id, display_name, country, city, gender, bio, avatar_path, interests, account_type, age')
+          .neq('id', userId)
+          .limit(12),
+        supabaseClient.from('dating_matches')
+          .select('user_low_id, user_high_id')
+          .or(`user_low_id.eq.${userId},user_high_id.eq.${userId}`)
+          .limit(500)
+      ]);
+      if (profileResult.error) throw profileResult.error;
       if (version !== memberAuthVersion) return;
 
-      const cards = await Promise.all((data || []).map(async profile => {
+      const cards = await Promise.all((profileResult.data || []).map(async profile => {
         try {
           return {
             profile,
@@ -1884,18 +2057,27 @@
 
       const dashboardCards = document.getElementById('dashboardDiscoverCards');
       const discoverCards = document.getElementById('discoverPeopleGrid');
+      const isMatchStatusAvailable = !matchResult.error;
+      const matchedIds = new Set((matchResult.data || []).map(match =>
+        match.user_low_id === userId ? match.user_high_id : match.user_low_id
+      ));
       dashboardCards.replaceChildren();
       discoverCards.replaceChildren();
       cards.slice(0, 4).forEach(({ profile, photoUrl }) => {
         dashboardCards.append(makeMemberCard(profile, photoUrl));
       });
       cards.forEach(({ profile, photoUrl }) => {
-        discoverCards.append(makeMemberCard(profile, photoUrl));
+        discoverCards.append(makeMemberCard(profile, photoUrl, {
+          discover: true,
+          isMatched: matchedIds.has(profile.id),
+          matchStatusAvailable: isMatchStatusAvailable
+        }));
       });
       document.getElementById('dashboardDiscoverEmpty').classList.toggle('hidden', cards.length > 0);
       document.getElementById('discoverPeopleEmpty').classList.toggle('hidden', cards.length > 0);
       const photoError = cards.find(card => card.photoError)?.photoError;
       if (photoError) setMemberStatus(`Some profile photos could not be loaded: ${photoError}`, true);
+      if (matchResult.error) setMemberStatus(`Could not verify mutual match status: ${matchResult.error.message}`, true);
     }
 
     async function loadMemberProfile(user, version) {
