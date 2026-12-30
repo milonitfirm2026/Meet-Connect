@@ -594,7 +594,83 @@
           </section>
 
           <section id="memberView-dating" class="member-view hidden" aria-labelledby="datingHeading" hidden>
-            <div class="surface-card rounded-3xl p-6 sm:p-9"><span class="rounded-full border border-[#FF3E7F]/20 bg-[#FF3E7F]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#FF8CA8]">Preview</span><h1 id="datingHeading" class="mt-5 text-3xl font-bold text-white">Dating</h1><p class="mt-3 max-w-2xl text-sm leading-6 text-zinc-400">Dating preferences and matching are coming soon. This preview does not create matches or send introductions.</p><button type="button" class="member-nav-button mt-6 rounded-xl border border-white/10 px-4 py-2.5 text-sm text-white hover:bg-white/5" data-member-target="discover">Browse member profiles</button></div>
+            <div class="mx-auto max-w-2xl">
+              <div class="flex items-center justify-between gap-3">
+                <h1 id="datingHeading" class="text-xl font-bold text-white sm:text-2xl">Dating &amp; Match</h1>
+                <button id="datingCardViewToggle" type="button" class="rounded-full border border-white/10 bg-white/[0.04] p-2.5 text-zinc-300 transition hover:border-white/20 hover:text-white" aria-label="Toggle card stack view" title="Toggle card stack view">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="7" y="5" width="13" height="15" rx="2"/><path d="M4 16V4a2 2 0 0 1 2-2h10"/></svg>
+                </button>
+              </div>
+              <div class="mt-3 flex gap-5 overflow-x-auto border-b border-white/[0.09]" role="tablist" aria-label="Dating profiles">
+                <button type="button" class="dating-tab whitespace-nowrap border-b-2 border-[#FF8CA8] px-1 pb-2 text-xs font-medium text-white" data-dating-tab="discover" role="tab" aria-selected="true">Discover</button>
+                <button type="button" class="dating-tab whitespace-nowrap border-b-2 border-transparent px-1 pb-2 text-xs font-medium text-zinc-400 hover:text-white" data-dating-tab="matches" role="tab" aria-selected="false">Mutual Matches (<span id="datingMatchCount">0</span>)</button>
+                <button type="button" class="dating-tab whitespace-nowrap border-b-2 border-transparent px-1 pb-2 text-xs font-medium text-zinc-400 hover:text-white" data-dating-tab="likes" role="tab" aria-selected="false">Likes Received</button>
+              </div>
+              <div id="datingContent" class="min-h-[28rem] py-5">
+                <div id="datingLoading" class="py-16 text-center text-sm text-zinc-400" role="status">Finding people for you…</div>
+                <div id="datingCardStack" class="relative mx-auto hidden max-w-md px-2 pb-2 pt-1">
+                  <div class="dating-card-shadow pointer-events-none absolute inset-x-5 bottom-0 top-3 rotate-[-3deg] rounded-2xl border border-white/[0.08] bg-[#202734]"></div>
+                  <div class="dating-card-shadow pointer-events-none absolute inset-x-3 bottom-1 top-1 rotate-[2deg] rounded-2xl border border-white/[0.08] bg-[#1c2531]"></div>
+                  <article id="datingProfileCard" class="relative min-h-[26rem] touch-pan-y overflow-hidden rounded-2xl border border-white/[0.1] bg-[#17212e] shadow-2xl transition-transform duration-150" aria-label="Dating profile">
+                    <img id="datingProfilePhoto" class="absolute inset-0 h-full w-full object-cover" alt="" />
+                    <div id="datingProfilePhotoFallback" class="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#322439] via-[#1c2531] to-[#111923] text-6xl font-bold text-[#FF8CA8]"></div>
+                    <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-[#0c111a]/95"></div>
+                    <div id="datingSwipeHint" class="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 px-4 py-2 text-2xl font-extrabold opacity-0"></div>
+                    <button id="datingCardStackToggle" type="button" class="absolute right-3 top-3 z-20 rounded-full border border-white/20 bg-black/35 p-2 text-white backdrop-blur transition hover:bg-black/55" aria-label="Toggle card stack view" title="Toggle card stack view">
+                      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="7" y="5" width="13" height="15" rx="2"/><path d="M4 16V4a2 2 0 0 1 2-2h10"/></svg>
+                    </button>
+                    <div class="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-5">
+                      <p id="datingProfileName" class="text-lg font-bold text-white"></p>
+                      <p id="datingProfileTagline" class="mt-1 text-xs text-zinc-200"></p>
+                      <div id="datingProfileInterests" class="mt-2 flex flex-wrap gap-1.5"></div>
+                      <p id="datingProfileBio" class="dating-profile-bio mt-2 line-clamp-3 text-xs leading-5 text-zinc-100"></p>
+                    </div>
+                  </article>
+                </div>
+                <p id="datingSwipeTip" class="mt-3 hidden text-center text-[10px] text-zinc-500">✣ &nbsp;Swipe left to pass or right to like</p>
+                <div id="datingEmpty" class="hidden rounded-2xl border border-white/[0.07] bg-[#141a24] px-5 py-12 text-center">
+                  <p id="datingEmptyTitle" class="text-sm font-semibold text-white"></p>
+                  <p id="datingEmptyMessage" class="mt-2 text-xs leading-5 text-zinc-400"></p>
+                  <button id="datingEmptyDiscover" type="button" class="mt-4 hidden rounded-xl border border-white/10 px-4 py-2 text-xs font-semibold text-zinc-200 hover:bg-white/5">Explore Discover</button>
+                </div>
+              </div>
+              <div id="datingActionBar" class="hidden">
+                <div id="datingPrimaryActions" class="flex items-center justify-center gap-4 sm:gap-6">
+                  <button type="button" data-dating-action="pass" class="dating-action-button group flex flex-col items-center gap-1.5 text-[10px] text-zinc-400 hover:text-white" aria-label="Dislike or pass">
+                    <span class="flex h-11 w-11 items-center justify-center rounded-full border border-rose-300/15 bg-[#e95662] text-2xl font-light text-white shadow-lg shadow-rose-950/30 transition group-hover:scale-105">×</span>Dislike / Pass
+                  </button>
+                  <button type="button" data-dating-action="super_like" class="dating-action-button group flex flex-col items-center gap-1.5 text-[10px] text-zinc-400 hover:text-white" aria-label="Super like">
+                    <span class="flex h-11 w-11 items-center justify-center rounded-full border border-purple-300/20 bg-[#a64cdb] text-xl text-white shadow-lg shadow-purple-950/30 transition group-hover:scale-105">★</span>Super Like
+                  </button>
+                  <button type="button" data-dating-action="like" class="dating-action-button group flex flex-col items-center gap-1.5 text-[10px] text-zinc-400 hover:text-white" aria-label="Like or match">
+                    <span class="flex h-11 w-11 items-center justify-center rounded-full border border-emerald-300/20 bg-[#23bc8d] text-xl text-white shadow-lg shadow-emerald-950/30 transition group-hover:scale-105">♥</span>Like / Match
+                  </button>
+                </div>
+                <div class="mt-4 flex items-center justify-center gap-8">
+                  <button id="datingQuickDiscover" type="button" class="flex flex-col items-center gap-1 text-[10px] text-zinc-500 transition hover:text-white">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-sm">▣</span>Card view
+                  </button>
+                  <button id="datingViewProfile" type="button" class="flex flex-col items-center gap-1 text-[10px] text-zinc-400 transition hover:text-white">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 text-sm">ⓘ</span>View Profile
+                  </button>
+                </div>
+              </div>
+              <div id="datingProfileModal" class="fixed inset-0 z-[60] hidden items-center justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="datingModalName">
+                <div class="w-full max-w-md overflow-hidden rounded-2xl border border-white/10 bg-[#151b25] shadow-2xl">
+                  <div class="relative h-64 bg-[#202734]">
+                    <img id="datingModalPhoto" class="hidden h-full w-full object-cover" alt="" />
+                    <div id="datingModalPhotoFallback" class="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#322439] to-[#111923] text-5xl font-bold text-[#FF8CA8]"></div>
+                    <button id="datingModalClose" type="button" class="absolute right-3 top-3 rounded-full border border-white/20 bg-black/40 px-3 py-1.5 text-xs text-white hover:bg-black/60" aria-label="Close profile">Close</button>
+                  </div>
+                  <div class="p-5">
+                    <h2 id="datingModalName" class="text-xl font-bold text-white"></h2>
+                    <p id="datingModalTagline" class="mt-1 text-xs text-zinc-400"></p>
+                    <div id="datingModalInterests" class="mt-3 flex flex-wrap gap-1.5"></div>
+                    <p id="datingModalBio" class="mt-3 whitespace-pre-wrap text-sm leading-6 text-zinc-300"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </section>
 
           <section id="memberView-profile" class="member-view hidden space-y-5" aria-labelledby="profileHeading" hidden>
@@ -795,6 +871,9 @@
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape') {
         document.querySelectorAll('.modal.flex').forEach(modal => closeModal(modal.id));
+        if (!document.getElementById('datingProfileModal').classList.contains('hidden')) {
+          closeDatingProfile();
+        }
       }
     });
 
@@ -1111,7 +1190,7 @@
     const memberViewTitles = {
       dashboard: 'Dashboard',
       discover: 'Discover People',
-      dating: 'Dating',
+      dating: 'Dating & Match',
       profile: 'My Profile',
       messages: 'Messages',
       live: 'Live',
@@ -1134,6 +1213,16 @@
     let removeCurrentPhoto = false;
     let profileAvatarPath = null;
     let profilePhotoObjectUrl = null;
+    const datingState = {
+      profiles: [],
+      actions: [],
+      matches: [],
+      tab: 'discover',
+      loadedUserId: '',
+      loadingUserId: '',
+      compact: false,
+      actionPending: false
+    };
 
     function setMemberStatus(message, isError = false) {
       memberStatus.textContent = message;
@@ -1257,6 +1346,19 @@
         }
       });
       document.getElementById('memberPageTitle').textContent = memberViewTitles[target] || 'Dashboard';
+      if (target === 'dating') {
+        loadDatingData().catch(error => {
+          document.getElementById('datingLoading').classList.add('hidden');
+          document.getElementById('datingCardStack').classList.add('hidden');
+          document.getElementById('datingActionBar').classList.add('hidden');
+          document.getElementById('datingSwipeTip').classList.add('hidden');
+          document.getElementById('datingEmpty').classList.remove('hidden');
+          document.getElementById('datingEmptyTitle').textContent = 'Dating could not load';
+          document.getElementById('datingEmptyMessage').textContent = error.message;
+          document.getElementById('datingEmptyDiscover').classList.add('hidden');
+          setMemberStatus(`Dating profiles could not be loaded: ${error.message}`, true);
+        });
+      }
       const mobileNav = document.getElementById('memberMobileNav');
       const mobileNavButton = document.getElementById('memberMobileNavButton');
       mobileNav.classList.add('hidden');
@@ -1285,6 +1387,17 @@
       clearMemberStatus();
       document.getElementById('dashboardDiscoverCards').replaceChildren();
       document.getElementById('discoverPeopleGrid').replaceChildren();
+      datingState.profiles = [];
+      datingState.actions = [];
+      datingState.matches = [];
+      datingState.loadedUserId = '';
+      datingState.loadingUserId = '';
+      datingState.loadPromise = null;
+      datingState.activeIndex = 0;
+      datingState.tab = 'discover';
+      datingState.compact = false;
+      datingState.actionPending = false;
+      document.querySelectorAll('.dating-card-shadow').forEach(shadow => shadow.classList.remove('hidden'));
       document.getElementById('settingsEmail').textContent = '';
       if (profilePhotoObjectUrl) URL.revokeObjectURL(profilePhotoObjectUrl);
       profilePhotoObjectUrl = null;
@@ -1336,6 +1449,363 @@
       if (error) throw error;
       return data.signedUrl;
     }
+
+    function setDatingTab(tab) {
+      datingState.tab = tab;
+      datingState.activeIndex = 0;
+      document.querySelectorAll('.dating-tab').forEach(button => {
+        const selected = button.dataset.datingTab === tab;
+        button.setAttribute('aria-selected', String(selected));
+        button.className = selected
+          ? 'dating-tab whitespace-nowrap border-b-2 border-[#FF8CA8] px-1 pb-2 text-xs font-medium text-white'
+          : 'dating-tab whitespace-nowrap border-b-2 border-transparent px-1 pb-2 text-xs font-medium text-zinc-400 hover:text-white';
+      });
+      renderDatingView();
+    }
+
+    function getDatingProfilesForTab() {
+      const currentUserId = activeMemberUser?.id;
+      const matchesById = new Set(datingState.matches.map(match =>
+        match.user_low_id === currentUserId ? match.user_high_id : match.user_low_id
+      ));
+      if (datingState.tab === 'matches') {
+        return datingState.profiles.filter(profile => matchesById.has(profile.id));
+      }
+
+      if (datingState.tab === 'likes') {
+        const alreadyActedOn = new Set(
+          datingState.actions
+            .filter(action => action.actor_id === currentUserId)
+            .map(action => action.target_user_id)
+        );
+        const received = datingState.actions
+          .filter(action =>
+            action.target_user_id === currentUserId &&
+            ['like', 'super_like'].includes(action.action) &&
+            !matchesById.has(action.actor_id) &&
+            !alreadyActedOn.has(action.actor_id)
+          )
+          .sort((left, right) => new Date(right.created_at) - new Date(left.created_at));
+        const receivedIds = [...new Set(received.map(action => action.actor_id))];
+        return receivedIds.map(id => datingState.profiles.find(profile => profile.id === id)).filter(Boolean);
+      }
+
+      const alreadyActedOn = new Set(
+        datingState.actions
+          .filter(action => action.actor_id === currentUserId)
+          .map(action => action.target_user_id)
+      );
+      return datingState.profiles.filter(profile => !alreadyActedOn.has(profile.id) && !matchesById.has(profile.id));
+    }
+
+    function appendDatingInterests(container, interests) {
+      container.replaceChildren();
+      (Array.isArray(interests) ? interests : []).slice(0, 8).forEach(interest => {
+        const pill = document.createElement('span');
+        pill.className = 'rounded-full border border-white/[0.13] bg-[#101721]/80 px-2.5 py-1 text-[10px] text-zinc-200';
+        pill.textContent = interest;
+        container.append(pill);
+      });
+    }
+
+    function getDatingLocation(profile) {
+      return [profile.city, profile.country].filter(Boolean).join(', ');
+    }
+
+    function getDatingTagline(profile) {
+      return profile.account_type === 'creator' ? 'Creator' : (profile.gender || 'Member');
+    }
+
+    function renderDatingView() {
+      const list = getDatingProfilesForTab();
+      const cardStack = document.getElementById('datingCardStack');
+      const actionBar = document.getElementById('datingActionBar');
+      const loading = document.getElementById('datingLoading');
+      const empty = document.getElementById('datingEmpty');
+      const swipeTip = document.getElementById('datingSwipeTip');
+      document.getElementById('datingMatchCount').textContent = String(datingState.matches.length);
+      loading.classList.add('hidden');
+
+      if (!list.length) {
+        cardStack.classList.add('hidden');
+        actionBar.classList.add('hidden');
+        swipeTip.classList.add('hidden');
+        empty.classList.remove('hidden');
+        const emptyTitle = document.getElementById('datingEmptyTitle');
+        const emptyMessage = document.getElementById('datingEmptyMessage');
+        const discoverButton = document.getElementById('datingEmptyDiscover');
+        if (datingState.tab === 'matches') {
+          emptyTitle.textContent = 'Your mutual matches will appear here';
+          emptyMessage.textContent = 'When you and another member like each other, you’ll find them in this list.';
+        } else if (datingState.tab === 'likes') {
+          emptyTitle.textContent = 'No likes received yet';
+          emptyMessage.textContent = 'When someone likes your profile, you’ll see them here.';
+        } else {
+          emptyTitle.textContent = 'You’re all caught up';
+          emptyMessage.textContent = 'There are no new profiles to discover right now. Check your likes or matches while you wait.';
+        }
+        discoverButton.classList.toggle('hidden', datingState.tab === 'discover');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      cardStack.classList.remove('hidden');
+      actionBar.classList.remove('hidden');
+      document.getElementById('datingPrimaryActions').classList.toggle('hidden', datingState.tab === 'matches');
+      swipeTip.classList.toggle('hidden', datingState.tab !== 'discover');
+      document.querySelectorAll('.dating-action-button').forEach(button => {
+        button.disabled = datingState.actionPending;
+        button.classList.toggle('opacity-50', datingState.actionPending);
+      });
+      datingState.activeIndex = Math.min(datingState.activeIndex || 0, list.length - 1);
+      const profile = list[datingState.activeIndex];
+      const location = getDatingLocation(profile);
+      const nameAndLocation = [
+        `${profile.display_name || 'Member'}${profile.age ? `, ${profile.age}` : ''}`,
+        location
+      ].filter(Boolean).join(' · ');
+      document.getElementById('datingProfileName').textContent = nameAndLocation;
+      document.getElementById('datingProfileTagline').textContent = getDatingTagline(profile);
+      document.getElementById('datingProfileBio').textContent = profile.bio || 'This member has not added a bio yet.';
+      appendDatingInterests(document.getElementById('datingProfileInterests'), profile.interests);
+
+      const image = document.getElementById('datingProfilePhoto');
+      const fallback = document.getElementById('datingProfilePhotoFallback');
+      fallback.textContent = getMemberInitials(profile.display_name);
+      image.alt = `${profile.display_name || 'Member'}'s profile photo`;
+      image.onerror = () => {
+        image.classList.add('hidden');
+        fallback.classList.remove('hidden');
+      };
+      if (profile.photoUrl) {
+        image.src = profile.photoUrl;
+        image.classList.remove('hidden');
+        fallback.classList.add('hidden');
+      } else {
+        image.removeAttribute('src');
+        image.classList.add('hidden');
+        fallback.textContent = getMemberInitials(profile.display_name);
+        fallback.classList.remove('hidden');
+      }
+    }
+
+    function getDatingProfilesForTabForMatches() {
+      const currentUserId = activeMemberUser?.id;
+      const matchedIds = new Set(datingState.matches.map(match =>
+        match.user_low_id === currentUserId ? match.user_high_id : match.user_low_id
+      ));
+      return datingState.profiles.filter(profile => matchedIds.has(profile.id));
+    }
+
+    async function loadDatingData() {
+      if (!activeMemberUser || !supabaseClient) return;
+      const userId = activeMemberUser.id;
+      const version = memberAuthVersion;
+      if (datingState.loadPromise && datingState.loadingUserId === userId) return datingState.loadPromise;
+
+      datingState.loadingUserId = userId;
+      document.getElementById('datingLoading').classList.remove('hidden');
+      document.getElementById('datingCardStack').classList.add('hidden');
+      document.getElementById('datingEmpty').classList.add('hidden');
+      const loadPromise = (async () => {
+        const [profileResult, actionResult, matchResult] = await Promise.all([
+          supabaseClient.from('profile_cards')
+            .select('id, display_name, country, city, gender, bio, avatar_path, interests, account_type, age')
+            .neq('id', userId)
+            .limit(100),
+          supabaseClient.from('dating_actions')
+            .select('actor_id, target_user_id, action, created_at')
+            .or(`actor_id.eq.${userId},target_user_id.eq.${userId}`)
+            .limit(500),
+          supabaseClient.from('dating_matches')
+            .select('user_low_id, user_high_id, created_at')
+            .or(`user_low_id.eq.${userId},user_high_id.eq.${userId}`)
+            .limit(500)
+        ]);
+        if (profileResult.error) throw profileResult.error;
+        if (actionResult.error) throw actionResult.error;
+        if (matchResult.error) throw matchResult.error;
+        if (version !== memberAuthVersion || activeMemberUser?.id !== userId) return;
+
+        const photoErrors = [];
+        const profiles = await Promise.all((profileResult.data || []).map(async profile => {
+          if (!profile.avatar_path) return { ...profile, photoUrl: '' };
+          try {
+            return { ...profile, photoUrl: await getSignedProfilePhoto(profile.avatar_path) };
+          } catch (error) {
+            photoErrors.push(error.message);
+            return { ...profile, photoUrl: '' };
+          }
+        }));
+        if (version !== memberAuthVersion || activeMemberUser?.id !== userId) return;
+
+        datingState.profiles = profiles;
+        datingState.actions = actionResult.data || [];
+        datingState.matches = matchResult.data || [];
+        datingState.loadedUserId = userId;
+        datingState.activeIndex = 0;
+        renderDatingView();
+        if (photoErrors.length) {
+          setMemberStatus(`Some dating profile photos could not be loaded: ${photoErrors[0]}`, true);
+        }
+      })();
+      datingState.loadPromise = loadPromise;
+      try {
+        await loadPromise;
+      } finally {
+        if (datingState.loadPromise === loadPromise) {
+          datingState.loadPromise = null;
+          datingState.loadingUserId = '';
+        }
+      }
+    }
+
+    function toggleDatingCardStack() {
+      datingState.compact = !datingState.compact;
+      document.querySelectorAll('.dating-card-shadow').forEach(shadow => {
+        shadow.classList.toggle('hidden', datingState.compact);
+      });
+      const label = datingState.compact ? 'Show stacked card view' : 'Show single card view';
+      ['datingCardViewToggle', 'datingCardStackToggle'].forEach(id => {
+        document.getElementById(id).setAttribute('aria-label', label);
+        document.getElementById(id).setAttribute('title', label);
+      });
+    }
+
+    function closeDatingProfile() {
+      const modal = document.getElementById('datingProfileModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function openDatingProfile() {
+      const profile = getDatingProfilesForTab()[datingState.activeIndex];
+      if (!profile) return;
+      document.getElementById('datingModalName').textContent = [
+        `${profile.display_name || 'Member'}${profile.age ? `, ${profile.age}` : ''}`,
+        getDatingLocation(profile)
+      ].filter(Boolean).join(' · ');
+      document.getElementById('datingModalTagline').textContent = getDatingTagline(profile);
+      document.getElementById('datingModalBio').textContent = profile.bio || 'This member has not added a bio yet.';
+      appendDatingInterests(document.getElementById('datingModalInterests'), profile.interests);
+      const image = document.getElementById('datingModalPhoto');
+      const fallback = document.getElementById('datingModalPhotoFallback');
+      fallback.textContent = getMemberInitials(profile.display_name);
+      image.alt = `${profile.display_name || 'Member'}'s profile photo`;
+      image.onerror = () => {
+        image.classList.add('hidden');
+        fallback.classList.remove('hidden');
+      };
+      if (profile.photoUrl) {
+        image.src = profile.photoUrl;
+        image.classList.remove('hidden');
+        fallback.classList.add('hidden');
+      } else {
+        image.removeAttribute('src');
+        image.classList.add('hidden');
+        fallback.textContent = getMemberInitials(profile.display_name);
+        fallback.classList.remove('hidden');
+      }
+      const modal = document.getElementById('datingProfileModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('datingModalClose').focus();
+    }
+
+    async function saveDatingAction(action) {
+      const profile = getDatingProfilesForTab()[datingState.activeIndex];
+      if (!profile || !activeMemberUser || datingState.actionPending) return;
+      const userId = activeMemberUser.id;
+      const version = memberAuthVersion;
+      datingState.actionPending = true;
+      renderDatingView();
+      try {
+        const { error } = await supabaseClient.from('dating_actions').insert({
+          actor_id: userId,
+          target_user_id: profile.id,
+          action
+        });
+        if (error) throw error;
+        if (version !== memberAuthVersion || activeMemberUser?.id !== userId) return;
+
+        const actionEntry = {
+          actor_id: userId,
+          target_user_id: profile.id,
+          action,
+          created_at: new Date().toISOString()
+        };
+        datingState.actions.push(actionEntry);
+        datingState.actionPending = false;
+        renderDatingView();
+        try {
+          await loadDatingData();
+        } catch (error) {
+          setMemberStatus(`Your ${action.replace('_', ' ')} was saved, but dating lists could not be refreshed: ${error.message}`, true);
+        }
+        const isMatch = getDatingProfilesForTabForMatches().some(match => match.id === profile.id);
+        showToast(isMatch ? `It’s a match with ${profile.display_name}!` :
+          action === 'pass' ? `Passed on ${profile.display_name}.` : `Liked ${profile.display_name}.`);
+      } catch (error) {
+        if (version !== memberAuthVersion || activeMemberUser?.id !== userId) return;
+        datingState.actionPending = false;
+        renderDatingView();
+        setMemberStatus(`Could not save your dating action: ${error.message}`, true);
+      }
+    }
+
+    document.querySelectorAll('.dating-tab').forEach(button => {
+      button.addEventListener('click', () => setDatingTab(button.dataset.datingTab));
+    });
+    document.querySelectorAll('.dating-action-button').forEach(button => {
+      button.addEventListener('click', () => {
+        saveDatingAction(button.dataset.datingAction).catch(error =>
+          setMemberStatus(`Could not save your dating action: ${error.message}`, true));
+      });
+    });
+    document.getElementById('datingCardViewToggle').addEventListener('click', toggleDatingCardStack);
+    document.getElementById('datingCardStackToggle').addEventListener('click', toggleDatingCardStack);
+    document.getElementById('datingViewProfile').addEventListener('click', openDatingProfile);
+    document.getElementById('datingQuickDiscover').addEventListener('click', toggleDatingCardStack);
+    document.getElementById('datingEmptyDiscover').addEventListener('click', () => switchMemberView('discover'));
+    document.getElementById('datingModalClose').addEventListener('click', closeDatingProfile);
+    document.getElementById('datingProfileModal').addEventListener('click', event => {
+      if (event.target === event.currentTarget) closeDatingProfile();
+    });
+
+    const datingProfileCard = document.getElementById('datingProfileCard');
+    let datingPointerStart = null;
+    datingProfileCard.addEventListener('pointerdown', event => {
+      if (event.target.closest('button') || datingState.tab !== 'discover' || datingState.actionPending) return;
+      datingPointerStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      datingProfileCard.setPointerCapture(event.pointerId);
+    });
+    datingProfileCard.addEventListener('pointermove', event => {
+      if (!datingPointerStart || event.pointerId !== datingPointerStart.id) return;
+      const dx = event.clientX - datingPointerStart.x;
+      const rotation = Math.max(-12, Math.min(12, dx / 22));
+      datingProfileCard.style.transform = `translateX(${dx}px) rotate(${rotation}deg)`;
+      const hint = document.getElementById('datingSwipeHint');
+      const liking = dx > 20;
+      hint.textContent = liking ? 'LIKE' : 'PASS';
+      hint.className = `pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-xl border-2 px-4 py-2 text-2xl font-extrabold opacity-90 ${liking ? 'border-emerald-300 text-emerald-300' : 'border-rose-300 text-rose-300'}`;
+      hint.style.opacity = String(Math.min(1, Math.abs(dx) / 100));
+    });
+    datingProfileCard.addEventListener('pointerup', event => {
+      if (!datingPointerStart || event.pointerId !== datingPointerStart.id) return;
+      const dx = event.clientX - datingPointerStart.x;
+      datingPointerStart = null;
+      datingProfileCard.style.transform = '';
+      document.getElementById('datingSwipeHint').style.opacity = '0';
+      if (Math.abs(dx) > 90) saveDatingAction(dx > 0 ? 'like' : 'pass').catch(error =>
+        setMemberStatus(`Could not save your dating action: ${error.message}`, true));
+    });
+    datingProfileCard.addEventListener('pointercancel', () => {
+      datingPointerStart = null;
+      datingProfileCard.style.transform = '';
+      document.getElementById('datingSwipeHint').style.opacity = '0';
+    });
 
     function makeMemberCard(profile, photoUrl) {
       const card = document.createElement('article');
